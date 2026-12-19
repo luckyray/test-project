@@ -53,3 +53,12 @@ jobs:
           fi
           echo "verdict=${{ steps.passing.outputs.verdict }} shape=${{ steps.passing.outputs.shape }}"
           echo "compatible=${{ steps.passing.outputs.compatible }}"
+          {
+            echo "### readelf/compat self check"
+            echo
+            echo "- verdict: ${{ steps.passing.outputs.verdict }}"
+            echo "- shape: ${{ steps.passing.outputs.shape }}"
+            echo "- compatible: ${{ steps.passing.outputs.compatible }}"
+            echo "- incompatible: ${{ steps.passing.outputs.incompatible }}"
+            echo "- centos-7 rejected: ${{ steps.failing.outcome }}"
+          } >> "$GITHUB_STEP_SUMMARY"

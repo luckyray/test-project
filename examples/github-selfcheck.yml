@@ -1,0 +1,64 @@
+name: compat-selfcheck
+
+# Proves the action works on a real GitHub runner.
+#
+# The action is referenced with `uses: ./` so this workflow exercises the
+# composite action exactly as a consumer would, without needing the action to
+# be published under a marketplace namespace first.
+on:
+  push:
+    branches: [feature/compat-action-verify]
+  workflow_dispatch:
+
+jobs:
+  compat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build a binary that needs a recent glibc
+        run: |
+          printf '#include <stdio.h>\nint main(){printf("hi\\n");return 0;}\n' > t.c
+          gcc -O0 -o dist_myapp t.c
+          readelf -V dist_myapp | sed -n '/Version needs/,$p' | head -20
+
+      - name: The action must reject a target that is too old
+        id: failing
+        continue-on-error: true
+        uses: ./
+        with:
+          binary: dist_myapp
+          targets: centos-7
+
+      - name: The rejection must be visible
+        run: |
+          if [ "${{ steps.failing.outcome }}" != "failure" ]; then
+            echo "expected the step to fail on centos-7, got ${{ steps.failing.outcome }}"
+            exit 1
+          fi
+          echo "correctly rejected centos-7"
+
+      - name: The action must accept a target that works
+        id: passing
+        uses: ./
+        with:
+          binary: dist_myapp
+          targets: ubuntu-24.04
+
+      - name: The verdict must be pass
+        run: |
+          if [ "${{ steps.passing.outputs.verdict }}" != "pass" ]; then
+            echo "expected verdict=pass, got '${{ steps.passing.outputs.verdict }}'"
+            exit 1
+          fi
+          echo "verdict=${{ steps.passing.outputs.verdict }} shape=${{ steps.passing.outputs.shape }}"
+          echo "compatible=${{ steps.passing.outputs.compatible }}"
+          {
+            echo "### readelf/compat self check"
+            echo
+            echo "- verdict: ${{ steps.passing.outputs.verdict }}"
+            echo "- shape: ${{ steps.passing.outputs.shape }}"
+            echo "- compatible: ${{ steps.passing.outputs.compatible }}"
+            echo "- incompatible: ${{ steps.passing.outputs.incompatible }}"
+            echo "- centos-7 rejected: ${{ steps.failing.outcome }}"
+          } >> "$GITHUB_STEP_SUMMARY"
