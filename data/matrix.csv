@@ -1,0 +1,28 @@
+id,version,distribution,glibc,musl,glibcxx
+ubuntu,16.04,"Ubuntu 16.04",2.23,,3.4.21
+ubuntu,18.04,"Ubuntu 18.04",2.27,,3.4.25
+ubuntu,20.04,"Ubuntu 20.04",2.31,,3.4.28
+ubuntu,22.04,"Ubuntu 22.04",2.35,,3.4.30
+ubuntu,24.04,"Ubuntu 24.04",2.39,,3.4.33
+ubuntu,25.04,"Ubuntu 25.04",2.41,,3.4.34
+debian,9,"Debian 9",2.24,,3.4.22
+debian,10,"Debian 10",2.28,,3.4.25
+debian,11,"Debian 11",2.31,,3.4.28
+debian,12,"Debian 12",2.36,,3.4.30
+debian,13,"Debian 13",2.41,,3.4.33
+alpine,3.16,"Alpine 3.16",,1.2.3,
+alpine,3.18,"Alpine 3.18",,1.2.4,
+alpine,3.20,"Alpine 3.20",,1.2.5,
+alpine,3.22,"Alpine 3.22",,1.2.5,
+centos,7,"CentOS 7",2.17,,3.4.19
+rocky,8,"Rocky Linux 8",2.28,,3.4.25
+rocky,9,"Rocky Linux 9",2.34,,3.4.29
+almalinux,8,"AlmaLinux 8",2.28,,3.4.25
+almalinux,9,"AlmaLinux 9",2.34,,3.4.29
+fedora,40,"Fedora 40",2.39,,3.4.33
+fedora,41,"Fedora 41",2.40,,3.4.33
+fedora,42,"Fedora 42",2.41,,3.4.34
+amzn,2,"Amazon Linux 2",2.26,,3.4.24
+amzn,2023,"Amazon Linux 2023",2.34,,3.4.33
+opensuse-leap,15.6,"openSUSE Leap 15.6",2.38,,3.4.34
+arch,rolling,"Arch Linux rolling",2.44,,3.4.36

@@ -1,0 +1,14 @@
+round | command | exit | error fingerprint | files touched | notes
+1 | node --test tests/elf.test.js | 0 | - | src/elf.js src/version.js src/compat.js | parser written from the file format, cross-checked against binutils readelf on 5 real fixtures from official images
+2 | node --test tests/ | 1 | 4 failing assertions | src/cli.js src/compat.js | 2 real bugs (empty targets failed the build; duplicate targets printed twice) + 2 wrong test expectations (centos needs 2.17 not 2.4; debian-12 needs 2.34 not 2.33)
+3 | node scripts/build-matrix.js | 1 | ReferenceError: require is not defined in ES module scope | scripts/build-matrix.mjs -> scripts/build-matrix.js | .mjs forced ESM; renamed to .js
+4 | node scripts/build-matrix.js | 0 | - | data/matrix.json data/matrix.csv | first generated matrix did not match the published one (9.8 vs 9); switched displayVersion() to read the image tag
+5 | node --test tests/ | 0 | - | - | 33/33 pass
+6 | loop-gate.sh run | 1 | verify.sh: command not found | .loop-gate/acceptance.sha256 | gate invokes the entry point as a bare name; re-init with ./ prefixed paths, hashes unchanged
+7 | loop-gate.sh run | 1 | FAIL: possible secret in tracked file | verify.sh | the secret scan matched its own pattern; --exclude=verify.sh
+8 | loop-gate.sh run | 1 | README has no waitlist section | README.md | section heading renamed to "Waitlist: get the matrix, and know when it changes"
+9 | loop-gate.sh run | 1 | FAIL: possible secret in tracked file | verify.sh | GNU grep: the last of --include/--exclude wins, so --exclude must come last
+10 | loop-gate.sh run | 0 | - | - | GREEN, 13 acceptance steps
+11 | loop-gate.sh selftest --bad-target broken-copy | 0 | - | - | defect 1: string-ordered version compare; caught by 8 tests
+12 | loop-gate.sh selftest --bad-target broken-copy2 | 0 | - | - | defect 2: static binary classified as glibc; caught
+13 | loop-gate.sh run (tampered test) | 2 | GATE VIOLATION | - | frozen test suite cannot be weakened

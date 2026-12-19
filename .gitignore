@@ -1,0 +1,3 @@
+node_modules/
+.loop-gate/
+*.log.tmp

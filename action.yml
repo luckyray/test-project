@@ -1,0 +1,51 @@
+name: 'readelf compat'
+description: 'Check whether a Linux binary can start on 27 measured distributions - fails your build before the binary fails on a target.'
+author: 'readelf'
+
+branding:
+  icon: 'check-circle'
+  color: 'blue'
+
+inputs:
+  binary:
+    description: 'Path to the ELF binary to check.'
+    required: true
+  targets:
+    description: 'Comma-separated target releases that must be able to run the binary, e.g. ubuntu-22.04,debian-12. Leave empty to report only, without failing the build.'
+    required: false
+    default: ''
+  matrix:
+    description: 'Path to a matrix JSON file that replaces the bundled one. For testing against your own measurements.'
+    required: false
+    default: ''
+  fail-on-unsupported:
+    description: 'Fail the step when a requested target cannot run the binary. Set to false to report only.'
+    required: false
+    default: 'true'
+
+outputs:
+  compatible:
+    description: 'Comma-separated list of measured releases that can run the binary.'
+    value: ${{ steps.check.outputs.compatible }}
+  incompatible:
+    description: 'Comma-separated list of measured releases that cannot run the binary.'
+    value: ${{ steps.check.outputs.incompatible }}
+  verdict:
+    description: '"pass" when every requested target can run the binary, "fail" otherwise.'
+    value: ${{ steps.check.outputs.verdict }}
+  shape:
+    description: 'Binary shape: static, musl or glibc.'
+    value: ${{ steps.check.outputs.shape }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Check binary compatibility
+      id: check
+      shell: bash
+      env:
+        COMPAT_BINARY: ${{ inputs.binary }}
+        COMPAT_TARGETS: ${{ inputs.targets }}
+        COMPAT_MATRIX: ${{ inputs.matrix }}
+        COMPAT_FAIL_ON_UNSUPPORTED: ${{ inputs.fail-on-unsupported }}
+      run: node "${{ github.action_path }}/src/cli.js" --binary "$COMPAT_BINARY" --targets "$COMPAT_TARGETS" --matrix "$COMPAT_MATRIX" --fail-on-unsupported "$COMPAT_FAIL_ON_UNSUPPORTED"

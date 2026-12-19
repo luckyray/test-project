@@ -1,0 +1,25 @@
+# Example workflow for readelf/compat.
+#
+# Fail the build before the binary fails on a target: every commit that would
+# ship a binary that cannot start on one of the listed releases is rejected
+# here, not by a customer.
+name: compat
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  compat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: make
+
+      - name: Check the binary starts on the target releases
+        uses: readelf/compat@v1
+        with:
+          binary: dist/myapp            # the file to check
+          targets: ubuntu-22.04,debian-12   # releases it must start on
